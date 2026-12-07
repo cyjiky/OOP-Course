@@ -16,6 +16,7 @@ from info import InfoWindow
 from widgets.menu import MenuClass
 from widgets.toolbar import ToolbarClass
 from widgets.table import TableClass
+from canvas_handlers import CanvasHandlers
 
 TITLE = 'Графічний редактор'
 ShapeType = type[Point | Line | Rectangle | Ellipse]
@@ -33,7 +34,7 @@ class SingletonMeta(type):
                     cls._instances[cls] = instance
         return cls._instances[cls]
 
-class MainClass(metaclass=SingletonMeta):
+class MainClass(CanvasHandlers, metaclass=SingletonMeta):
     def __init__(self, root: Tk):
         self.root = root 
         self.root.title(TITLE)
@@ -60,6 +61,7 @@ class MainClass(metaclass=SingletonMeta):
 
         self.storage = Storage()
         self.curr: ShapeType | None = None
+        self.current_shape = None
         self.start_x: int = 0 
         self.start_y: int = 0
         self.is_drawing: bool = False
@@ -133,33 +135,6 @@ class MainClass(metaclass=SingletonMeta):
     def info_func(self) -> None:
         InfoWindow(dsmiss=self.dismiss) 
 
-    def highlight_object(self, index: int, values: tuple) -> None:
-        self.canvas.delete("highlight")
-        if not values or len(values) < 5:
-            return
-        
-        tool = str(values[0])
-        x1, y1, x2, y2 = int(values[1]), int(values[2]), int(values[3]), int(values[4])
-        
-        if tool == 'Еліпс':
-            dx2 = 2 * x1 - x2
-            dy2 = 2 * y1 - y2
-            min_x, max_x = min(x2, dx2), max(x2, dx2)
-            min_y, max_y = min(y2, dy2), max(y2, dy2)
-        elif tool == 'Куб':
-            min_x, max_x = min(x1, x2) - 5, max(x1, x2) + 20
-            min_y, max_y = min(y1, y2) - 20, max(y1, y2) + 5
-        else:
-            min_x, max_x = min(x1, x2), max(x1, x2)
-            min_y, max_y = min(y1, y2), max(y1, y2)
-
-        padding = 6
-        self.canvas.create_rectangle(
-            min_x - padding, min_y - padding,
-            max_x + padding, max_y + padding,
-            outline="red", width=2, dash=(4, 2), tags="highlight"
-        )
-
     def remove_object(self, index: int) -> None:
         self.canvas.delete("highlight")
         self.storage.remove(index)
@@ -169,91 +144,6 @@ class MainClass(metaclass=SingletonMeta):
         self.canvas.delete('all')
         for shape in self.storage:
             shape.draw(self.canvas)
-
-    def on_press(self, new: Event[Canvas]) -> None: 
-        self.canvas.delete("highlight")
-        self.start_x, self.start_y = new.x, new.y
-        self.is_drawing = True
-
-    def on_motion(self, new: Event[Canvas]) -> None:
-        if not self.is_drawing or not self.curr:
-            return None
-        
-        self.canvas.delete("rubber_band")
-        cur_x, cur_y = new.x, new.y
-
-        if self.curr == Line: 
-            temp_line = Line(
-                self.start_x, self.start_y, cur_x, cur_y
-            )
-            temp_line.draw(
-                self.canvas,
-                dash=(4, 2), 
-                fill="black", 
-                tags="rubber_band", 
-            )
-        elif self.curr == Rectangle:
-            temp_rectangle = Rectangle(
-                self.start_x, self.start_y, cur_x, cur_y
-            )
-            temp_rectangle.draw(
-                self.canvas,
-                dash=(4, 2),
-                tags="rubber_band",
-                fill=None
-            )
-        elif self.curr == Ellipse:
-            temp_ellipse = Ellipse(
-                self.start_x, self.start_y, cur_x, cur_y
-            )
-            temp_ellipse.draw(
-                self.canvas,
-                dash=(4, 2), 
-                outline="black",
-                tags="rubber_band",
-                fill=None
-            )
-        elif self.curr == Cube:
-            temp_cube = Cube(
-                self.start_x, self.start_y, cur_x, cur_y
-            )
-            temp_cube.draw(
-                self.canvas,
-                dash=(4, 2),
-                tags="rubber_band"
-            )
-        elif self.curr == LineConnector:
-            temp_lineConn = LineConnector(
-                self.start_x, self.start_y, cur_x, cur_y
-            )
-            temp_lineConn.draw(
-                self.canvas,
-                dash=(4, 2),
-                tags="rubber_band",
-                point_fill=None,
-                line_fill=None
-            )
-
-    def on_release(self, new: Event[Canvas]) -> None:
-        if not self.is_drawing or not self.curr:
-            return None
-
-        self.canvas.delete('rubber_band')
-        self.is_drawing = False
-
-        dx, dy = new.x, new.y
-
-        instance = self.curr(
-            self.start_x, self.start_y, dx, dy
-        )
-
-        try:
-            self.storage.add(instance)
-            coords = instance.draw(self.canvas)
-            tool_name = self.curr_tool.get() or "Фігура"
-            self.table_class.add_row(tool=tool_name, coords=coords)
-        except OverflowError as e:
-            print(e)
 
 if __name__ == "__main__":
     root = Tk()

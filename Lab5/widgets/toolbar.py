@@ -19,9 +19,13 @@ class ToolTip:
         self.tooltip.wm_overrideredirect(True)
         self.tooltip.wm_geometry(f"+{x}+{y}")
         
-        label = Label(self.tooltip, text=self.text, # background="lightyellow",
-            relief="solid", borderwidth=1,
-            font=("Arial", 8))
+        label = Label(
+            self.tooltip, 
+            text=self.text,
+            relief="solid", 
+            borderwidth=1,
+            font=("Arial", 8)
+        )
         label.pack()
     
     def hide_tooltip(self, event: Widget) -> None:

@@ -21,7 +21,14 @@ class PointsShape(ABC):
             self.org_x, self.org_y, self.dx, self.dy = new_coords
 
     @abstractmethod
-    def draw(self, canvas: Canvas):
+    def draw(
+        self,
+        canvas: Canvas,
+        is_rubber: bool = False,
+        tags: str | None = None,
+        padding: int = 0,
+        outline: str | None = "black"
+    ):
         pass 
             
 class Storage:
@@ -44,6 +51,9 @@ class Storage:
 
     def __iter__(self) -> Iterator[PointsShape]:
         return iter(self._shapes)
+
+    def __getitem__(self, index: int) -> PointsShape:
+        return self._shapes[index]
 
     def remove(self, index: int) -> PointsShape | None:
         if 0 <= index < len(self._shapes):
