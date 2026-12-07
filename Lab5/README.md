@@ -54,66 +54,187 @@
 > **Архітектурне обмеження для бонусів 1 та 2:**  
 > Забороняється створювати прямі залежності модуля таблиці від інших модулів редактора (`main.py`, `shapes.py` тощо). Взаємодія між вікном таблиці та головним редактором реалізується через **механізм зворотних викликів (Callback)** або патерни **Observer / Listener**.
 
-### Схема успадкування та взаємодії класів
+### Діаграма класів
 
 ```mermaid
-flowchart TD
-  subgraph app["main"]
-    MyEditor["class MyEditor (Meyers Singleton)"]
-  end 
+classDiagram
+  %% main.py
+  class SingletonMeta {
+    <<metaclass>>
+    -_instances: dict
+    -_lock: Lock
+    +__call__(cls, *args, **kwds)
+  }
 
-  subgraph table["widgets/table"]
-    MyTable["class MyTable (Modeless Dialog)"]
-  end
+  class MainClass {
+    +root: Tk
+    +canvas: Canvas
+    +storage: Storage
+    +curr: ShapeType
+    +current_shape: PointsShape
+    +curr_tool: StringVar
+    +toolbar_class: ToolbarClass
+    +table_class: TableClass
+    +menu_class: MenuClass
+    +set_obj(name, curr_tool)
+    +notify(message, *args)
+    +dismiss(window)
+    +clear_wnd()
+    +info_func()
+    +remove_object(index)
+    +redraw_all()
+  }
 
-  subgraph menu["widgets/menu"]
-    MenuClass["class MenuClass"]
-  end 
+  %% canvas_handlers.py
+  class CanvasHandlers {
+    +highlight_object(index, values)
+    +on_press(new)
+    +on_motion(new)
+    +on_release(new)
+  }
 
-  subgraph toolbar["widgets/toolbar"]
-    ToolTip["class ToolTip"]
-    ToolbarClass["class ToolbarClass"]
-  end 
+  %% shapes.py
+  class PointsShape {
+    <<abstract>>
+    +org_x: int
+    +org_y: int
+    +dx: int
+    +dy: int
+    +coords: tuple
+    +draw(canvas, is_rubber, tags, padding, outline)*
+  }
 
-  subgraph info["info"]
-    InfoWindow["class InfoWindow"]
-  end 
+  class Storage {
+    +MAX: int
+    -_shapes: List~PointsShape~
+    +add(other)
+    +remove(index)
+    +clear()
+    +__len__() int
+    +__iter__()
+    +__getitem__(index) PointsShape
+  }
 
-  subgraph shapes["shapes"]
-    Shape["class Shape (ABC)"]
-    PointsShape["class PointsShape"]
-    Storage["class Storage"]
-  end 
+  %% figures.py
+  class Point {
+    +draw(canvas, fill, radius, dash, tags, is_rubber, padding, outline)
+  }
 
-  subgraph figures["figures"]
-    PointClass["class Point"]
-    LineClass["class Line"]
-    RectClass["class Rectangle"]
-    EllipseClass["class Ellipse"]
-    LineConnectorClass["class LineConnector"]
-    CubeClass["class Cube"]
-  end 
+  class Line {
+    +draw(canvas, fill, dash, tags, is_rubber, padding, outline)
+  }
 
-  MyEditor --> Storage 
-  Storage --> Shape
-  MyEditor --> MenuClass 
-  MyEditor --> ToolbarClass 
-  ToolbarClass <--> ToolTip
-  MyEditor --> InfoWindow
-  MyEditor --> MyTable
-  MyTable -.->|"Callback / Observer (без прямих залежностей)"| MyEditor
+  class Ellipse {
+    +draw(canvas, dash, tags, outline, fill, is_rubber, padding)
+  }
 
-  Shape --> PointsShape
-  PointsShape --> PointClass
-  PointsShape --> LineClass
-  PointsShape --> RectClass
-  PointsShape --> EllipseClass
+  class Rectangle {
+    +draw(canvas, fill, dash, tags, outline, is_rubber, padding)
+  }
 
-  LineClass --> LineConnectorClass
-  EllipseClass --> LineConnectorClass
-  
-  RectClass --> CubeClass
-  LineClass --> CubeClass
+  class LineConnector {
+    +draw(canvas, point_fill, line_fill, dash, tags, r, is_rubber, padding, outline)
+  }
+
+  class Cube {
+    +draw(canvas, dash, tags, is_rubber, padding, outline)
+  }
+
+  %% widgets/menu.py
+  class MenuClass {
+    +root: Tk
+    +OBJ: dict
+    +curr_tool: StringVar
+    +build_menu()
+  }
+
+  %% widgets/toolbar.py
+  class ToolbarClass {
+    +root: Tk
+    +OBJ: dict
+    +curr_tool: StringVar
+    +btn_func(root, img, tip, comm)
+    +main_func()
+  }
+
+  class ToolTip {
+    +widget: Widget
+    +text: str
+    +tooltip: Toplevel
+    +show_tooltip(event)
+    +hide_tooltip(event)
+  }
+
+  %% widgets/table.py
+  class TableClass {
+    +root: Tk
+    +window: Toplevel
+    +tree: Treeview
+    +arr: List~TupleCoordData~
+    +on_select: Callable
+    +on_remove: Callable
+    +add_row(tool, coords) TupleCoordData
+    +clear()
+    +show()
+    +hide()
+    +toggle()
+    +item_selected(event)
+    +item_removed(event)
+  }
+
+  class CoordData {
+    <<dataclass>>
+    +tool: str
+    +x1: int
+    +x2: int
+    +x3: int
+    +x4: int
+    +data_checking(checking)
+    +main_data_class() TupleCoordData
+  }
+
+  class TupleCoordData {
+    <<NamedTuple>>
+    +tool: str
+    +x1: int
+    +x2: int
+    +x3: int
+    +x4: int
+  }
+
+  %% info.py
+  class InfoWindow {
+    +dsmiss: Callable
+    +main_func()
+  }
+
+  %% Успадкування та метаклас
+  SingletonMeta <.. MainClass : metaclass
+  CanvasHandlers <|-- MainClass
+
+  PointsShape <|-- Point
+  PointsShape <|-- Line
+  PointsShape <|-- Ellipse
+  PointsShape <|-- Rectangle
+
+  Line <|-- LineConnector
+  Point <|-- LineConnector
+
+  Rectangle <|-- Cube
+  Line <|-- Cube
+
+  %% Композиція, агрегація та залежності
+  MainClass *-- Storage
+  Storage o-- PointsShape
+  MainClass *-- MenuClass
+  MainClass *-- ToolbarClass
+  MainClass *-- TableClass
+  MainClass ..> InfoWindow
+  ToolbarClass --> ToolTip
+  TableClass ..> CoordData
+  TableClass o-- TupleCoordData
+  CoordData ..> TupleCoordData
+  TableClass ..> MainClass : callback (on_select / on_remove)
 ```
 
 ### Структура проєкту
@@ -126,6 +247,7 @@ flowchart TD
 │   ├── toolbar.py
 │   └── table.py
 ├── main.py
+├── canvas_handlers.py
 ├── info.py
 ├── shapes.py
 ├── figures.py
