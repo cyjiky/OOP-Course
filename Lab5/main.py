@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import Type, Any, Dict
 from tkinter import *
 
-BASE_DIR = Path(__file__).resolve().parent
 
 from shapes import Storage
 from figures import (
@@ -17,6 +16,8 @@ from widgets.menu import MenuClass
 from widgets.toolbar import ToolbarClass
 from widgets.table import TableClass
 from canvas_handlers import CanvasHandlers
+from export_csv import export_to_csv
+from path import LOGO_DIR
 
 TITLE = 'Графічний редактор'
 ShapeType = type[Point | Line | Rectangle | Ellipse]
@@ -41,12 +42,12 @@ class MainClass(CanvasHandlers, metaclass=SingletonMeta):
         self.root.geometry("500x300") 
         self.root.option_add("*tearOff", FALSE)
 
-        self.logo_point = PhotoImage(file="./icons/point.png")
-        self.logo_line = PhotoImage(file="./icons/line.png")
-        self.logo_rectangle = PhotoImage(file="./icons/rectangle.png")
-        self.logo_ellipse = PhotoImage(file="./icons/ellipse.png")
-        self.line_connector = PhotoImage(file="./icons/line_connector.png")
-        self.logo_cube = PhotoImage(file="./icons/cube.png")
+        self.logo_point = PhotoImage(file=LOGO_DIR / "point.png")
+        self.logo_line = PhotoImage(file=LOGO_DIR / "line.png")
+        self.logo_rectangle = PhotoImage(file=LOGO_DIR / "rectangle.png")
+        self.logo_ellipse = PhotoImage(file=LOGO_DIR / "ellipse.png")
+        self.line_connector = PhotoImage(file=LOGO_DIR / "line_connector.png")
+        self.logo_cube = PhotoImage(file=LOGO_DIR / "cube.png")
 
         self.OBJ = {
             'Крапка': {'command': Point, 'img': self.logo_point},
@@ -56,8 +57,6 @@ class MainClass(CanvasHandlers, metaclass=SingletonMeta):
             'Лінія з кружечками': {'command': LineConnector, 'img': self.line_connector},
             'Куб': {'command': Cube, 'img': self.logo_cube},
         }
-
-        self.ShapeType = type[Point | Line | Rectangle | Ellipse]
 
         self.storage = Storage()
         self.curr: ShapeType | None = None
@@ -103,7 +102,9 @@ class MainClass(CanvasHandlers, metaclass=SingletonMeta):
             clear_fnc=self.clear_wnd, 
             info_fnc=self.info_func,
             curr_tool=self.curr_tool,
-            table_fnc=self.table_class.toggle
+            table_fnc=self.table_class.toggle,
+            export_fnc=self.export_csv,
+            import_fnc=self.import_from_csv
         )
 
         self.canvas.bind("<Button-1>", self.on_press)
@@ -131,6 +132,9 @@ class MainClass(CanvasHandlers, metaclass=SingletonMeta):
         self.storage.clear()
         self.canvas.delete('all')
         self.table_class.clear()
+
+    def export_csv(self) -> None:
+        export_to_csv(self.table_class.arr)
 
     def info_func(self) -> None:
         InfoWindow(dsmiss=self.dismiss) 
