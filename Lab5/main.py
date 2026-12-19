@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import Type, Any, Dict
 from tkinter import *
 
-BASE_DIR = Path(__file__).resolve().parent
 
 from shapes import Storage
 from figures import (
@@ -18,6 +17,7 @@ from widgets.toolbar import ToolbarClass
 from widgets.table import TableClass
 from canvas_handlers import CanvasHandlers
 from export_csv import export_to_csv
+from path import LOGO_DIR
 
 TITLE = 'Графічний редактор'
 ShapeType = type[Point | Line | Rectangle | Ellipse]
@@ -42,12 +42,12 @@ class MainClass(CanvasHandlers, metaclass=SingletonMeta):
         self.root.geometry("500x300") 
         self.root.option_add("*tearOff", FALSE)
 
-        self.logo_point = PhotoImage(file="./icons/point.png")
-        self.logo_line = PhotoImage(file="./icons/line.png")
-        self.logo_rectangle = PhotoImage(file="./icons/rectangle.png")
-        self.logo_ellipse = PhotoImage(file="./icons/ellipse.png")
-        self.line_connector = PhotoImage(file="./icons/line_connector.png")
-        self.logo_cube = PhotoImage(file="./icons/cube.png")
+        self.logo_point = PhotoImage(file=LOGO_DIR / "point.png")
+        self.logo_line = PhotoImage(file=LOGO_DIR / "line.png")
+        self.logo_rectangle = PhotoImage(file=LOGO_DIR / "rectangle.png")
+        self.logo_ellipse = PhotoImage(file=LOGO_DIR / "ellipse.png")
+        self.line_connector = PhotoImage(file=LOGO_DIR / "line_connector.png")
+        self.logo_cube = PhotoImage(file=LOGO_DIR / "cube.png")
 
         self.OBJ = {
             'Крапка': {'command': Point, 'img': self.logo_point},

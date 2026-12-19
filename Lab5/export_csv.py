@@ -1,25 +1,22 @@
 from typing import List
-from pathlib import Path
 import pandas as pd
 
-BASE_DIR = Path(__file__).resolve().parent
-EXPORT_DIR = BASE_DIR / "export_files"
+from path import EXPORT_DIR
 
 
 COLUMNS: List[str] = ["name", "x1", "x2", "x3", "x4"]
 MAX: int = 100
-
 
 def naming_csv():
     for i in range(1, MAX + 1):
         file_path = EXPORT_DIR / f"export_{i}.csv"
         if not file_path.exists():
             return file_path
+    return None
 
 
-def export_to_csv(arr, file_path=None):
-    if file_path is None:
-        file_path = naming_csv()
+def export_to_csv(arr):
+    file_path = naming_csv()
 
     rows = [list(row) for row in arr]
     df = pd.DataFrame(rows, columns=COLUMNS)
