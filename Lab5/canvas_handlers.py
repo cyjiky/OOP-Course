@@ -1,5 +1,6 @@
 from __future__ import annotations
 from tkinter import Canvas, Event
+from export_csv import import_csv
 
 
 class CanvasHandlers:
@@ -48,3 +49,23 @@ class CanvasHandlers:
             print(e)
         finally:
             self.current_shape = None
+
+    def import_from_csv(self) -> None:
+        data = import_csv()
+        if not data:
+            return
+
+        self.clear_wnd()
+        for name, x1, y1, x2, y2 in data:
+            obj_data = self.OBJ.get(name)
+            if not obj_data:
+                continue
+
+            shape = obj_data['command'](x1, y1, x2, y2)
+            try:
+                self.storage.add(shape)
+                coords = shape.draw(self.canvas) or (x1, y1, x2, y2)
+                self.table_class.add_row(tool=name, coords=coords)
+            except OverflowError as e:
+                print(e)
+                break

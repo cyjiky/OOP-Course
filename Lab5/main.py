@@ -103,7 +103,8 @@ class MainClass(CanvasHandlers, metaclass=SingletonMeta):
             info_fnc=self.info_func,
             curr_tool=self.curr_tool,
             table_fnc=self.table_class.toggle,
-            export_fnc=self.export_csv
+            export_fnc=self.export_csv,
+            import_fnc=self.import_from_csv
         )
 
         self.canvas.bind("<Button-1>", self.on_press)
