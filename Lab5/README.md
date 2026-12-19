@@ -80,6 +80,7 @@ classDiagram
     +notify(message, *args)
     +dismiss(window)
     +clear_wnd()
+    +export_csv()
     +info_func()
     +remove_object(index)
     +redraw_all()
@@ -91,6 +92,28 @@ classDiagram
     +on_press(new)
     +on_motion(new)
     +on_release(new)
+    +import_from_csv()
+  }
+
+  %% export_csv.py
+  class export_csv {
+    <<module>>
+    +COLUMNS: List~str~
+    +MAX: int
+    +LAST_EXPORT_FILE: str
+    +naming_csv() Path
+    -_read_csv_file(file_path) list
+    +export_to_csv(arr) Path
+    +import_csv(file_name) list
+  }
+
+  %% path.py
+  class path {
+    <<module>>
+    +BASE_DIR: Path
+    +EXPORT_DIR: Path
+    +IMPORT_DIR: Path
+    +LOGO_DIR: Path
   }
 
   %% shapes.py
@@ -145,6 +168,9 @@ classDiagram
     +root: Tk
     +OBJ: dict
     +curr_tool: StringVar
+    +table_fnc: Callable
+    +export_fnc: Callable
+    +import_fnc: Callable
     +build_menu()
   }
 
@@ -230,6 +256,10 @@ classDiagram
   MainClass *-- ToolbarClass
   MainClass *-- TableClass
   MainClass ..> InfoWindow
+  MainClass ..> export_csv : export_to_csv
+  MainClass ..> path : LOGO_DIR
+  CanvasHandlers ..> export_csv : import_csv
+  export_csv ..> path : EXPORT_DIR / IMPORT_DIR
   ToolbarClass --> ToolTip
   TableClass ..> CoordData
   TableClass o-- TupleCoordData
@@ -241,13 +271,18 @@ classDiagram
 
 ```text 
 ./ 
-├── icons/
+├── CSV/
+│   ├── export_files/
+│   └── import_files/
 ├── widgets/
+│   ├── icons/
 │   ├── menu.py
 │   ├── toolbar.py
 │   └── table.py
 ├── main.py
 ├── canvas_handlers.py
+├── export_csv.py
+├── path.py
 ├── info.py
 ├── shapes.py
 ├── figures.py
