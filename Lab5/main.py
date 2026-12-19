@@ -17,6 +17,7 @@ from widgets.menu import MenuClass
 from widgets.toolbar import ToolbarClass
 from widgets.table import TableClass
 from canvas_handlers import CanvasHandlers
+from export_csv import export_to_csv
 
 TITLE = 'Графічний редактор'
 ShapeType = type[Point | Line | Rectangle | Ellipse]
@@ -56,8 +57,6 @@ class MainClass(CanvasHandlers, metaclass=SingletonMeta):
             'Лінія з кружечками': {'command': LineConnector, 'img': self.line_connector},
             'Куб': {'command': Cube, 'img': self.logo_cube},
         }
-
-        self.ShapeType = type[Point | Line | Rectangle | Ellipse]
 
         self.storage = Storage()
         self.curr: ShapeType | None = None
@@ -103,7 +102,8 @@ class MainClass(CanvasHandlers, metaclass=SingletonMeta):
             clear_fnc=self.clear_wnd, 
             info_fnc=self.info_func,
             curr_tool=self.curr_tool,
-            table_fnc=self.table_class.toggle
+            table_fnc=self.table_class.toggle,
+            export_fnc=self.export_csv
         )
 
         self.canvas.bind("<Button-1>", self.on_press)
@@ -131,6 +131,9 @@ class MainClass(CanvasHandlers, metaclass=SingletonMeta):
         self.storage.clear()
         self.canvas.delete('all')
         self.table_class.clear()
+
+    def export_csv(self) -> None:
+        export_to_csv(self.table_class.arr)
 
     def info_func(self) -> None:
         InfoWindow(dsmiss=self.dismiss) 
