@@ -5,11 +5,13 @@ import time
 from tkinter import *
 from tkinter import ttk
 
+from pathlib import Path
 from const import PIPE_OBJ2, PIPE_OBJ3
-from path import BASE_DIR
 from widgets.menu import MenuClass
 from widgets.info import InfoWindow
 from widgets.dialog import ParamsDialog
+
+BASE_DIR = Path(__file__).resolve().parent
 
 
 class MainClass:

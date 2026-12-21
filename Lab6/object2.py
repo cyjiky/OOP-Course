@@ -10,7 +10,7 @@ COLS = 4
 class Object2Class:
     def __init__(self, root: Tk):
         self.root = root
-        self.root.title('Object2')
+        self.root.title("Object2")
         self.root.geometry("420x340+360+60")
 
         self.text = Text(self.root, font=("Consolas", 10))
@@ -42,11 +42,7 @@ class Object2Class:
         self.root.lift()
 
 
-def start_object2() -> None:
+if __name__ == "__main__":
     root = Tk()
     app = Object2Class(root)
     root.mainloop()
-
-
-if __name__ == "__main__":
-    start_object2()
