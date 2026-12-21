@@ -11,13 +11,11 @@ from widgets.menu import MenuClass
 from widgets.info import InfoWindow
 from widgets.dialog import ParamsDialog
 
-TITLE = 'Lab6'
-
 
 class MainClass:
     def __init__(self, root: Tk):
         self.root = root
-        self.root.title(TITLE)
+        self.root.title('Lab6')
         self.root.geometry("320x180+20+60")
         self.root.option_add("*tearOff", FALSE)
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)

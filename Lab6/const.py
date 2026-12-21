@@ -2,11 +2,8 @@ N_DEFAULT = "20"
 MIN_DEFAULT = "-10"
 MAX_DEFAULT = "10"
 
-PIPE_OBJ2 = r'\\.\pipe\lab6_obj2'
-PIPE_OBJ3 = r'\\.\pipe\lab6_obj3'
-
-STATE = ["IDLE", "RUNNING", "READY", "CLOSED"]
-MESSAGES = ["PING", "OK", "RUN", "CLOSE"]
+PIPE_OBJ2 = r"\\.\pipe\lab6_obj2"
+PIPE_OBJ3 = r"\\.\pipe\lab6_obj3"
 
 FIELDS = [
     {"name": "n", "label": "n:", "default": N_DEFAULT},

@@ -11,10 +11,13 @@ class DrawGraph:
         pad = 45
 
         min_y, max_y = min(values), max(values)
+        if min_y == max_y:
+            min_y -= 1.0
+            max_y += 1.0
         n = len(values)
 
         def to_px(i, y):
-            px = pad + (i / (n - 1)) * (w - 2 * pad)
+            px = pad + (0 if n == 1 else (i / (n - 1)) * (w - 2 * pad))
             py = h - pad - ((y - min_y) / (max_y - min_y)) * (h - 2 * pad)
             return px, py
 

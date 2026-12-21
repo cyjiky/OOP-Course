@@ -19,7 +19,10 @@ class Object3Class:
 
     def read_and_draw(self) -> None:
         raw = self.root.clipboard_get()
-        values = [float(x) for x in raw.split()]
+        values = []
+        for x in raw.split():
+            values.append(float(x))
+
         self.draw.draw_graph(values)
         self.root.lift()
 
