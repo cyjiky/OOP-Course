@@ -1,5 +1,4 @@
 from multiprocessing.connection import Client
-from pathlib import Path
 import subprocess
 import sys
 import time
@@ -18,13 +17,8 @@ TITLE = 'Lab6'
 class MainClass:
     def __init__(self, root: Tk):
         self.root = root
-        self.base_dir = BASE_DIR
-        self.pipe_obj2 = PIPE_OBJ2
-        self.pipe_obj3 = PIPE_OBJ3
-        self.state = "IDLE"
-
         self.root.title(TITLE)
-        self.root.geometry("320x180")
+        self.root.geometry("320x180+20+60")
         self.root.option_add("*tearOff", FALSE)
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
 
@@ -39,12 +33,12 @@ class MainClass:
         self.frame.pack(fill=BOTH, expand=True)
 
         ttk.Button(
-            self.frame, 
-            text="Запустити", 
+            self.frame,
+            text="Запустити",
             command=self.open_dialog
         ).pack(pady=8)
 
-    def send_msg(self, pipe_name: str, msg: dict):
+    def send_msg(self, pipe_name: str, msg: str):
         try:
             with Client(pipe_name) as conn:
                 conn.send(msg)
@@ -52,28 +46,19 @@ class MainClass:
         except (OSError, EOFError):
             return None
 
-    def start_obj(self, filename: str, pipe_name: str) -> None:
-        if self.send_msg(pipe_name, {"cmd": "PING"}) == "OK":
-            return
-
-        subprocess.Popen([sys.executable, str(self.base_dir / filename)])
-        while self.send_msg(pipe_name, {"cmd": "PING"}) != "OK":
-            time.sleep(0.1)
+    def run_obj(self, filename: str, pipe_name: str, msg: str) -> None:
+        if self.send_msg(pipe_name, "PING") != "OK":
+            subprocess.Popen([sys.executable, str(BASE_DIR / filename)])
+            while self.send_msg(pipe_name, "PING") != "OK":
+                time.sleep(0.1)
+        self.send_msg(pipe_name, msg)
 
     def open_dialog(self) -> None:
         ParamsDialog(self.root, on_submit=self.run_all)
 
     def run_all(self, n: int, min_val: float, max_val: float) -> None:
-        self.state = "RUNNING"
-        self.root.update()
-
-        self.start_obj("object2.py", self.pipe_obj2)
-        self.send_msg(self.pipe_obj2, {"cmd": "RUN", "args": [n, min_val, max_val]})
-
-        self.start_obj("object3.py", self.pipe_obj3)
-        self.send_msg(self.pipe_obj3, {"cmd": "RUN"})
-
-        self.state = "READY"
+        self.run_obj("object2.py", PIPE_OBJ2, f"RUN {n} {min_val} {max_val}")
+        self.run_obj("object3.py", PIPE_OBJ3, "RUN")
 
     def dismiss(self, window) -> None:
         window.grab_release()
@@ -83,8 +68,8 @@ class MainClass:
         InfoWindow(dsmiss=self.dismiss)
 
     def on_close(self) -> None:
-        self.send_msg(self.pipe_obj2, {"cmd": "CLOSE"})
-        self.send_msg(self.pipe_obj3, {"cmd": "CLOSE"})
+        for pipe in (PIPE_OBJ2, PIPE_OBJ3):
+            self.send_msg(pipe, "CLOSE")
         self.root.destroy()
 
 

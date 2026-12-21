@@ -1,7 +1,7 @@
 from multiprocessing.connection import Listener
 import threading
 from tkinter import Tk
-from typing import List, Dict
+from typing import List
 
 
 class PipeServer:
@@ -37,10 +37,10 @@ class PipeServer:
         while self.running:
             conn = self.listener.accept()
             with conn:
-                data: Dict = conn.recv()
-                handler = self.handlers.get(data["cmd"])
+                cmd, *args = conn.recv().split()
+                handler = self.handlers.get(cmd)
                 if handler:
-                    handler(data.get("args", []))
+                    handler(args)
                 conn.send("OK")
         self.listener.close()
         self.root.after(0, self.root.destroy)

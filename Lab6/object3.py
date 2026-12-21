@@ -9,7 +9,7 @@ class Object3Class:
     def __init__(self, root: Tk):
         self.root = root
         self.root.title('Object3')
-        self.root.geometry("540x360")
+        self.root.geometry("540x360+800+60")
 
         self.canvas = Canvas(self.root, bg="white", width=520, height=340, relief="groove", bd=1)
         self.canvas.pack(fill=BOTH, expand=True, padx=10, pady=10)

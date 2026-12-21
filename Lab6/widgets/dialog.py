@@ -10,7 +10,7 @@ class ParamsDialog:
         self.on_submit = on_submit
         self.window = Toplevel(root)
         self.window.title('Параметри')
-        self.window.geometry("260x180")
+        self.window.geometry("260x180+50+270")
 
         self.vars: Dict[str, StringVar] = {}
         for item in FIELDS:
