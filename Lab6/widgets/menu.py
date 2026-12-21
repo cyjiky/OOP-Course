@@ -27,9 +27,6 @@ class MenuClass:
                 menu=item["menu"]
             )
 
-        # file_menu
-        file_menu.add_command(label="Виконати", command=self.run_fnc)
-        file_menu.add_separator()
         file_menu.add_command(label="Вихід", command=self.exit_fnc)
 
         self.root.config(menu=main_menu)
