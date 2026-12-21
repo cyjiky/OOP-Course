@@ -40,16 +40,129 @@
 
 ### Діаграма класів
 
-<!-- TODO -->
-
 ```mermaid
+classDiagram
+  %% main.py
+  class MainClass {
+    +root: Tk
+    +menu_class: MenuClass
+    +frame: Frame
+    +send_msg(pipe_name, msg)
+    +run_obj(filename, pipe_name, msg)
+    +open_dialog()
+    +run_all(n, min_val, max_val)
+    +dismiss(window)
+    +info_func()
+    +on_close()
+  }
 
+  %% object2.py
+  class Object2Class {
+    +root: Tk
+    +text: Text
+    +server: PipeServer
+    +generate_data(n, min_val, max_val)
+  }
+
+  %% object3.py
+  class Object3Class {
+    +root: Tk
+    +canvas: Canvas
+    +draw: DrawGraph
+    +server: PipeServer
+    +read_and_draw()
+  }
+
+  %% pipe_server.py
+  class PipeServer {
+    +root: Tk
+    +pipe_name: str
+    +on_command: Callable
+    +running: bool
+    +handlers: dict
+    +listener(pipe_name) Listener
+    +handle_work(args)
+    +run_ui(args, done)
+    +handle_close(args)
+    +on_window_close()
+    +listen_loop()
+  }
+
+  %% const.py
+  class const {
+    <<module>>
+    +N_DEFAULT: str
+    +MIN_DEFAULT: str
+    +MAX_DEFAULT: str
+    +PIPE_OBJ2: str
+    +PIPE_OBJ3: str
+    +FIELDS: list
+  }
+
+  %% widgets/menu.py
+  class MenuClass {
+    +root: Tk
+    +run_fnc: Callable
+    +info_fnc: Callable
+    +exit_fnc: Callable
+    +build_menu()
+  }
+
+  %% widgets/dialog.py
+  class ParamsDialog {
+    +window: Toplevel
+    +on_submit: Callable
+    +vars: Dict~str, StringVar~
+    +field_func(frame, text, var, row)
+    +main_func()
+    +submit()
+  }
+
+  %% widgets/draw.py
+  class DrawGraph {
+    +canvas: Canvas
+    +draw_graph(values)
+  }
+
+  %% widgets/info.py
+  class InfoWindow {
+    +dsmiss: Callable
+    +main_func()
+  }
+
+  %% Композиція та залежності в межах процесів
+  MainClass *-- MenuClass
+  MainClass ..> ParamsDialog : callback (on_submit)
+  MainClass ..> InfoWindow
+  MainClass ..> const : PIPE_OBJ2 / PIPE_OBJ3
+  ParamsDialog ..> const : FIELDS
+
+  Object2Class *-- PipeServer : callback (generate_data)
+  Object2Class ..> const : PIPE_OBJ2
+
+  Object3Class *-- PipeServer : callback (read_and_draw)
+  Object3Class *-- DrawGraph
+  Object3Class ..> const : PIPE_OBJ3
+
+  %% Міжпроцесна взаємодія (IPC)
+  MainClass ..> Object2Class : Named Pipe (PING / RUN / CLOSE)
+  MainClass ..> Object3Class : Named Pipe (PING / RUN / CLOSE)
+  Object2Class ..> Object3Class : Clipboard (double vector)
 ```
 
 ### Структура проєкту
 
 ```text
 ./
+├── widgets/
+│   ├── dialog.py
+│   ├── draw.py
+│   ├── info.py
+│   └── menu.py
+├── const.py
 ├── main.py
+├── object2.py
+├── object3.py
+├── pipe_server.py
 └── README.md
 ```
